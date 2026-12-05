@@ -10,6 +10,21 @@
 	}
 	add_action( 'wp_enqueue_scripts', 'mychildtheme_enqueue_styles' );
 
+	// Stylesheets are served through the ImageKit CDN, which caches by full
+	// URL. A static ?ver= means edits never reach visitors, so version the
+	// child stylesheet by its modification time. The parent theme also
+	// enqueues this same file as 'twentyfifteen-style' (at priority 10, after
+	// this child theme's hook), so this runs later to cover both handles.
+	function mychildtheme_version_styles() {
+		$ver = filemtime( get_stylesheet_directory() . '/style.css' );
+		foreach ( array( 'child-style', 'twentyfifteen-style' ) as $handle ) {
+			if ( isset( wp_styles()->registered[ $handle ] ) ) {
+				wp_styles()->registered[ $handle ]->ver = $ver;
+			}
+		}
+	}
+	add_action( 'wp_enqueue_scripts', 'mychildtheme_version_styles', 20 );
+
 	function mychildtheme_enqueue_scripts() {
 		// Inlined rather than enqueued as an external file: this site's
 		// ImageKit integration rewrites local asset URLs to route through
